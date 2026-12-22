@@ -1,18 +1,34 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { embedYouTube } from '../utils/embedYouTube'
 import { getAssetPath } from '../utils/assetPath'
 
-export default function VideoPlayer({ fileUrl, url }) {
+// fallbackImage is shown if the video file is missing or fails to load.
+export default function VideoPlayer({ fileUrl, url, fallbackImage, alt = '' }) {
   const embed = embedYouTube(url)
+  const [failed, setFailed] = useState(false)
+
+  if (fileUrl && failed && fallbackImage) {
+    return (
+      <img
+        src={getAssetPath(fallbackImage)}
+        alt={alt}
+        className="w-full max-h-[420px] object-contain rounded"
+        style={{ background: 'var(--media-bg)' }}
+      />
+    )
+  }
+
   return (
     <div>
       {fileUrl ? (
-        <video 
-          autoPlay 
-          muted 
-          loop 
+        <video
+          autoPlay
+          muted
+          loop
           playsInline
-          src={getAssetPath(fileUrl)} 
+          src={getAssetPath(fileUrl)}
+          poster={fallbackImage ? getAssetPath(fallbackImage) : undefined}
+          onError={() => setFailed(true)}
           className="w-full max-h-[420px] rounded"
           style={{ pointerEvents: 'none' }}
         />

@@ -1,13 +1,18 @@
-import React from 'react'
+import React, { useState } from 'react'
 import data from '../data/portfolioData.json'
+import { projects, allMechanicsNewestFirst } from '../data/projects'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FaLinkedin, FaGithub, FaEnvelope } from 'react-icons/fa'
 import { getAssetPath } from '../utils/assetPath'
-import VideoPreview from '../components/VideoPreview'
+import { TechStrip, LatestMechanic } from '../components/HomeSections'
+import { MechanicNode, ExecWire } from '../components/Blueprint'
 
 export default function Home() {
-  const { about, projects } = data
+  const { about } = data
+  const [showAllMechanics, setShowAllMechanics] = useState(false)
+  const allMechanics = allMechanicsNewestFirst()
+  const MECHANICS_PREVIEW = 6
   
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -65,8 +70,8 @@ export default function Home() {
               className="hero-title flex flex-col leading-none font-poppins tracking-wider"
               variants={itemVariants}
             >
-              <span className="text-white tracking-widest">PREETHAM</span>
-              <span className="bg-gradient-to-r from-violet-300 to-violet-500 bg-clip-text text-transparent">MUKUNDAN</span>
+              <span className="text-fg tracking-widest">PREETHAM</span>
+              <span className="text-accent-400">MUKUNDAN</span>
             </motion.h1>
             <motion.div 
               className="hero-sub"
@@ -107,6 +112,11 @@ export default function Home() {
                 View Projects
               </Link>
             </motion.div>
+            <motion.div variants={itemVariants}>
+              <Link to="/projects/zerolock" className="note inline-block mt-6 no-underline hover:text-fg" style={{ transform: 'rotate(-2deg)' }}>
+                currently building ZeroLock, a hero shooter →
+              </Link>
+            </motion.div>
           </motion.div>
           <motion.div 
             className="card p-6 w-full max-w-sm md:w-96" 
@@ -132,8 +142,15 @@ export default function Home() {
         </div>
       </motion.section>
 
+      <TechStrip />
+
       <div className="container space-y-24">
+        <LatestMechanic />
+
+        <ExecWire />
         <motion.section
+          className="bp-comment"
+          data-comment="Hand-picked · start here"
           initial="offscreen"
           whileInView="onscreen"
           viewport={{ once: true, amount: 0.05 }}
@@ -147,7 +164,7 @@ export default function Home() {
           >
             Featured Systems
           </motion.h2>
-          <div className="w-96 h-1 bg-gradient-to-r from-purple-600 to-purple-400 mx-auto mb-8 rounded-full"></div>
+          <div className="section-rule mx-auto mb-8 rounded-full"></div>
           <motion.div 
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             variants={containerVariants}
@@ -159,67 +176,18 @@ export default function Home() {
               <motion.div
                 key={item.id}
                 variants={itemVariants}
-                whileHover={{ 
-                  scale: 1.02,
-                  transition: { type: "spring", stiffness: 400 }
-                }}
+                className="h-full"
               >
-                <Link 
-                  to={`/projects/${item.projectId}/${item.id}`} 
-                  className="block group overflow-hidden rounded-xl bg-opacity-5 bg-white hover:bg-opacity-10 transition-all duration-300"
-                >
-                  <div className="aspect-video overflow-hidden relative">
-                    {item.videoSrc ? (
-                      <VideoPreview 
-                        src={item.videoSrc} 
-                        alt={item.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                        <span className="text-gray-400">No video available</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <motion.div 
-                      className="text-sm text-accent-2 mb-1"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      {item.projectTitle}
-                    </motion.div>
-                    <motion.h3 
-                      className="font-semibold text-lg group-hover:text-accent-2 transition-colors"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: 0.1 }}
-                    >
-                      {item.title}
-                    </motion.h3>
-                    <motion.p 
-                      className="text-muted text-sm mt-2"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: 0.2 }}
-                    >
-                      {item.description.slice(0,80)}{item.description.length>80?'...':''}
-                    </motion.p>
-                    <motion.div 
-                      className="text-sm mt-3 text-accent"
-                      whileHover={{ x: 5 }}
-                    >
-                      View details →
-                    </motion.div>
-                  </div>
-                </Link>
+                <MechanicNode mechanic={item} projectId={item.projectId} projectTitle={item.projectTitle} />
               </motion.div>
             ))}
           </motion.div>
         </motion.section>
 
+        <ExecWire flip />
         <motion.section
+          className="bp-comment"
+          data-comment="Every write-up · newest first"
           initial="offscreen"
           whileInView="onscreen"
           viewport={{ once: true, amount: 0.05 }}
@@ -233,7 +201,7 @@ export default function Home() {
           >
             Game Mechanics
           </motion.h2>
-          <div className="w-96 h-1 bg-gradient-to-r from-purple-600 to-purple-400 mx-auto mb-8 rounded-full"></div>
+          <div className="section-rule mx-auto mb-8 rounded-full"></div>
           <motion.div 
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             variants={containerVariants}
@@ -241,69 +209,30 @@ export default function Home() {
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
           >
-            {projects.flatMap(p => p.mechanics.map(m => ({...m, projectId: p.id, projectTitle: p.title, videoSrc: m.media && m.media[0] ? m.media[0] : null}))).reverse().map((item, index) => (
+            {(showAllMechanics ? allMechanics : allMechanics.slice(0, MECHANICS_PREVIEW)).map(({ project: p, ...m }) => ({...m, projectId: p.id, projectTitle: p.title, videoSrc: m.media && m.media[0] ? m.media[0] : null})).map((item, index) => (
               <motion.div
                 key={item.id}
                 variants={itemVariants}
-                whileHover={{ 
-                  scale: 1.02,
-                  transition: { type: "spring", stiffness: 400 }
-                }}
+                className="h-full"
               >
-                <Link 
-                  to={`/projects/${item.projectId}/${item.id}`} 
-                  className="block group overflow-hidden rounded-xl bg-opacity-5 bg-white hover:bg-opacity-10 transition-all duration-300"
-                >
-                  <div className="aspect-video overflow-hidden relative">
-                    {item.videoSrc ? (
-                      <VideoPreview 
-                        src={item.videoSrc} 
-                        alt={item.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                        <span className="text-gray-400">No video available</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <motion.div 
-                      className="text-sm text-accent-2 mb-1"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      {item.projectTitle}
-                    </motion.div>
-                    <motion.h3 
-                      className="font-semibold text-lg group-hover:text-accent-2 transition-colors"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: 0.1 }}
-                    >
-                      {item.title}
-                    </motion.h3>
-                    <motion.p 
-                      className="text-muted text-sm mt-2"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: 0.2 }}
-                    >
-                      {item.description.slice(0,80)}{item.description.length>80?'...':''}
-                    </motion.p>
-                    <motion.div 
-                      className="text-sm mt-3 text-accent"
-                      whileHover={{ x: 5 }}
-                    >
-                      View details →
-                    </motion.div>
-                  </div>
-                </Link>
+                <MechanicNode mechanic={item} projectId={item.projectId} projectTitle={item.projectTitle} />
               </motion.div>
             ))}
           </motion.div>
+          {allMechanics.length > MECHANICS_PREVIEW && (
+            <div className="flex justify-center mt-8">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                aria-expanded={showAllMechanics}
+                onClick={() => setShowAllMechanics(v => !v)}
+              >
+                {showAllMechanics ? 'Show fewer' : `Show all ${allMechanics.length} mechanics`}
+              </button>
+            </div>
+          )}
         </motion.section>
+        <ExecWire />
         <motion.section
           initial="offscreen"
           whileInView="onscreen"
@@ -313,7 +242,7 @@ export default function Home() {
         >
           <Link to="/experience">
             <motion.div
-              className="card group p-8 text-center hover:bg-opacity-10 hover:bg-white cursor-pointer"
+              className="card group p-8 text-center cursor-pointer"
               whileHover={{ y: -5 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
@@ -328,7 +257,7 @@ export default function Home() {
 
           <Link to="/education">
             <motion.div
-              className="card group p-8 text-center hover:bg-opacity-10 hover:bg-white cursor-pointer"
+              className="card group p-8 text-center cursor-pointer"
               whileHover={{ y: -5 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
@@ -342,7 +271,10 @@ export default function Home() {
           </Link>
         </motion.section>
 
+        <ExecWire flip />
         <motion.section
+          className="bp-comment"
+          data-comment="Toolbox"
           initial="offscreen"
           whileInView="onscreen"
           viewport={{ once: true, amount: 0.2 }}
@@ -356,7 +288,7 @@ export default function Home() {
           >
             Skills
           </motion.h2>
-          <div className="w-96 h-1 bg-gradient-to-r from-purple-600 to-purple-400 mx-auto mb-8 rounded-full"></div>
+          <div className="section-rule mx-auto mb-8 rounded-full"></div>
           <motion.div 
             className="grid grid-cols-1 gap-6"
             variants={containerVariants}
@@ -382,7 +314,7 @@ export default function Home() {
                   {s.items.map((item, index) => (
                     <motion.div 
                       key={index} 
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-opacity-10 bg-white hover:bg-opacity-20 transition-all"
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded border border-line bg-surface-card hover:border-line-strong transition-colors font-mono text-sm text-fg"
                       variants={itemVariants}
                       whileHover={{ scale: 1.05 }}
                       transition={{ type: "spring", stiffness: 400 }}
@@ -397,7 +329,10 @@ export default function Home() {
           </motion.div>
         </motion.section>
 
+        <ExecWire />
         <motion.section
+          className="bp-comment"
+          data-comment="Get in touch"
           initial="offscreen"
           whileInView="onscreen"
           viewport={{ once: true, amount: 0.2 }}
@@ -411,7 +346,7 @@ export default function Home() {
           >
             Contact
           </motion.h2>
-          <div className="w-96 h-1 bg-gradient-to-r from-purple-600 to-purple-400 mx-auto mb-8 rounded-full"></div>
+          <div className="section-rule mx-auto mb-8 rounded-full"></div>
           <motion.div 
             className="card p-8 flex flex-col items-center"
             whileHover={{ y: -5 }}
@@ -427,8 +362,8 @@ export default function Home() {
                 className="text-2xl font-black mb-2 flex flex-col leading-none font-poppins tracking-wider"
                 variants={itemVariants}
               >
-                <span className="bg-gradient-to-r from-violet-200 to-violet-400 bg-clip-text text-transparent">PREETHAM</span>
-                <span className="text-violet-300">MUKUNDAN</span>
+                <span className="text-fg">PREETHAM</span>
+                <span className="text-accent-300">MUKUNDAN</span>
               </motion.div>
               <motion.div 
                 className="text-lg text-muted mb-1"
@@ -455,7 +390,7 @@ export default function Home() {
                   href={about.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-2xl hover:text-violet-400 transition-colors"
+                  className="text-2xl hover:text-accent-400 transition-colors"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -465,7 +400,7 @@ export default function Home() {
                   href={about.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-2xl hover:text-violet-400 transition-colors"
+                  className="text-2xl hover:text-accent-400 transition-colors"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                 >

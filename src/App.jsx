@@ -1,6 +1,8 @@
 import React from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import Navbar from './components/Navbar'
+import RevealOnScroll from './components/RevealOnScroll'
 import Home from './pages/Home'
 import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
@@ -12,10 +14,13 @@ import Education from './pages/Education'
 export default function App(){
 
   return (
+    <MotionConfig reducedMotion="user">
     <BrowserRouter basename={import.meta.env.DEV ? '/' : '/portfolio-website'}>
-      <div className="min-h-screen" style={{background: 'var(--bg)'}}>
+      <div className="min-h-screen">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn btn-primary">Skip to content</a>
         <Navbar />
-        <main className="pt-20 pb-8">
+        <RevealOnScroll />
+        <main id="main" className="pt-20 pb-8">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
@@ -29,5 +34,6 @@ export default function App(){
         </main>
       </div>
     </BrowserRouter>
+    </MotionConfig>
   )
 }
