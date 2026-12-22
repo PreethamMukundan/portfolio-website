@@ -488,6 +488,45 @@ a.card:hover, .card.group:hover, .card.project-card:hover {
 
 /* ---------- Article media ---------- */
 .video-player { display: block; background: var(--media-bg); max-height: 75vh; object-fit: contain; }
+.video-frame, .video-preview { position: relative; overflow: hidden; }
+.video-preview { width: 100%; height: 100%; pointer-events: none; background: var(--media-bg); }
+.video-preview > img, .video-preview > video { position: absolute; inset: 0; }
+.video-preview-clip { opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
+.video-preview-clip.is-ready { opacity: 1; }
+/* Thin sliding bar while a video loads; waits a moment so fast loads don't flash it. */
+.video-loading {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: video-loading-in 0.2s 0.3s both;
+}
+.video-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: var(--red);
+  animation: video-loading-slide 1.2s ease-in-out infinite;
+}
+@keyframes video-loading-in { from { opacity: 0; } }
+@keyframes video-loading-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) {
+  .video-loading::before { width: 100%; opacity: 0.6; animation: none; }
+  .video-preview-clip { transition: none; }
+}
+.video-note {
+  position: absolute;
+  right: 0.8rem; bottom: 0.6rem;
+  padding: 0.15rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: var(--radius-sm);
+}
 
 .img-zoom {
   position: relative;

@@ -37,6 +37,7 @@ export function useLazyVideo({ autoplay = true } = {}) {
     el.addEventListener('play', onPlay)
     // The src is attached a moment after the video comes near the screen; start once it can play.
     el.addEventListener('loadeddata', tryPlay)
+    el.addEventListener('loadedmetadata', tryPlay) // iOS loads no frames until play() is called
 
     const playObs = new IntersectionObserver(([e]) => {
       visible = e.intersectionRatio >= 0.3
@@ -55,6 +56,7 @@ export function useLazyVideo({ autoplay = true } = {}) {
       el.removeEventListener('pause', onPause)
       el.removeEventListener('play', onPlay)
       el.removeEventListener('loadeddata', tryPlay)
+      el.removeEventListener('loadedmetadata', tryPlay)
     }
   }, [allowAutoplay])
 

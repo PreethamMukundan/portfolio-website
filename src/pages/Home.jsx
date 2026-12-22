@@ -8,6 +8,10 @@ import { getAssetPath } from '../utils/assetPath'
 import { TechStrip, LatestMechanic } from '../components/HomeSections'
 import { MechanicNode, ExecWire } from '../components/Blueprint'
 
+// Set to true to show the "Featured Systems" section (for example before an interview).
+// It lists the mechanics marked `featured: true` in src/data.
+const SHOW_FEATURED = false
+
 export default function Home() {
   const { about } = data
   const [showAllMechanics, setShowAllMechanics] = useState(false)
@@ -34,6 +38,15 @@ export default function Home() {
       }
     }
   }
+
+  // Mechanic cards each reveal on their own. A shared "whileInView" on the grid fires only once, so cards
+  // added later by "Show all" stayed invisible, and on phones the tall grid could miss its threshold.
+  const cardReveal = (index) => ({
+    initial: { opacity: 0, y: 20 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.05 },
+    transition: { duration: 0.4, delay: (index % 3) * 0.08 }
+  })
 
   const scrollVariants = {
     offscreen: {
@@ -150,42 +163,40 @@ export default function Home() {
       <div className="container space-y-24">
         <LatestMechanic />
 
-        <ExecWire />
-        <motion.section
-          className="bp-comment"
-          data-comment="Hand-picked · start here"
-          initial="offscreen"
-          whileInView="onscreen"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={scrollVariants}
-        >
-          <motion.h2
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-          >
-            Featured Systems
-          </motion.h2>
-          <div className="section-rule mx-auto mb-8 rounded-full"></div>
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-          >
-            {projects.flatMap(p => p.mechanics.filter(m => m.featured).map(m => ({...m, projectId: p.id, projectTitle: p.title, videoSrc: m.media && m.media[0] ? m.media[0] : null}))).map((item, index) => (
-              <motion.div
-                key={item.id}
-                variants={itemVariants}
-                className="h-full"
+        {SHOW_FEATURED && (
+          <>
+            <ExecWire />
+            <motion.section
+              className="bp-comment"
+              data-comment="Hand-picked · start here"
+              initial="offscreen"
+              whileInView="onscreen"
+              viewport={{ once: true, amount: 0.05 }}
+              variants={scrollVariants}
+            >
+              <motion.h2
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5 }}
+                viewport={{ once: true }}
               >
-                <MechanicNode mechanic={item} projectId={item.projectId} projectTitle={item.projectTitle} />
-              </motion.div>
-            ))}
-          </motion.div>
-        </motion.section>
+                Featured Systems
+              </motion.h2>
+              <div className="section-rule mx-auto mb-8 rounded-full"></div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {projects.flatMap(p => p.mechanics.filter(m => m.featured).map(m => ({...m, projectId: p.id, projectTitle: p.title, videoSrc: m.media && m.media[0] ? m.media[0] : null}))).map((item, index) => (
+                  <motion.div
+                    key={item.id}
+                    {...cardReveal(index)}
+                    className="h-full"
+                  >
+                    <MechanicNode mechanic={item} projectId={item.projectId} projectTitle={item.projectTitle} />
+                  </motion.div>
+                ))}
+              </div>
+            </motion.section>
+          </>
+        )}
 
         <ExecWire flip />
         <motion.section
@@ -205,23 +216,17 @@ export default function Home() {
             Game Mechanics
           </motion.h2>
           <div className="section-rule mx-auto mb-8 rounded-full"></div>
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {(showAllMechanics ? allMechanics : allMechanics.slice(0, MECHANICS_PREVIEW)).map(({ project: p, ...m }) => ({...m, projectId: p.id, projectTitle: p.title, videoSrc: m.media && m.media[0] ? m.media[0] : null})).map((item, index) => (
               <motion.div
                 key={item.id}
-                variants={itemVariants}
+                {...cardReveal(index)}
                 className="h-full"
               >
                 <MechanicNode mechanic={item} projectId={item.projectId} projectTitle={item.projectTitle} />
               </motion.div>
             ))}
-          </motion.div>
+          </div>
           {allMechanics.length > MECHANICS_PREVIEW && (
             <div className="flex justify-center mt-8">
               <button
