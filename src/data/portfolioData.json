@@ -48,8 +48,7 @@
       "id": "zerolock",
       "title": "Zerolock",
       "shortDescription": "Zerolock is a hero-based, multiplayer third-person shooter inspired by Valve's Deadlock. The project is built in Unreal Engine with a strong focus on responsive online gameplay using the Gameplay Ability System (GAS) and Unreal's networking framework.",
-      "thumbnail": "/assets/images/ZeroLock/ZeroLockSlash.png",
-      "video": "/assets/videos/movement-system-demo.mp4",
+      "thumbnail": "/assets/images/ZeroLock/ZeroLockSlash.jpg",
       "mechanics": []
     }
   ],

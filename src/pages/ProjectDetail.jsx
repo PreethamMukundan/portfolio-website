@@ -5,6 +5,7 @@ import CodeBlock from '../components/CodeBlock'
 import VideoPlayer from '../components/VideoPlayer'
 import { MechanicNode } from '../components/Blueprint'
 import ArticleBlocks, { Media } from '../components/ArticleBlocks'
+import { getAssetPath } from '../utils/assetPath'
 
 function BackLink({ to, children }) {
   return (
@@ -118,15 +119,19 @@ export default function ProjectDetail() {
         <h2 className="text-2xl md:text-3xl font-bold mb-4 text-center font-heading text-fg">{project.title}</h2>
         <div className="section-rule mx-auto mb-6 rounded-full"></div>
         <div className="flex flex-col lg:flex-row lg:gap-8 lg:items-start">
-          {project.video && (
+          {(project.video || project.thumbnail) && (
             <div className="flex-shrink-0 w-full lg:w-[36rem] mb-6 lg:mb-0">
               <div className="rounded-lg overflow-hidden shadow-lg">
-                <VideoPlayer
-                  fileUrl={project.video.endsWith('.mp4') ? project.video : null}
-                  url={project.video.endsWith('.mp4') ? null : project.video}
-                  fallbackImage={project.thumbnail}
-                  alt={`${project.title} key art`}
-                />
+                {project.video ? (
+                  <VideoPlayer
+                    fileUrl={project.video.endsWith('.mp4') ? project.video : null}
+                    url={project.video.endsWith('.mp4') ? null : project.video}
+                    fallbackImage={project.thumbnail}
+                    alt={`${project.title} key art`}
+                  />
+                ) : (
+                  <img src={getAssetPath(project.thumbnail)} alt={`${project.title} key art`} className="w-full max-h-[420px] object-contain" style={{ background: 'var(--media-bg)' }} />
+                )}
               </div>
             </div>
           )}
