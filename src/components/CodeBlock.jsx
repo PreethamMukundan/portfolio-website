@@ -14,10 +14,37 @@ const LANGUAGE_LABELS = {
   ini: 'INI', json: 'JSON', bash: 'Shell', html: 'HTML', markup: 'HTML',
 }
 
-// Code panel with a title bar (file name + language), copy button and line numbers.
-export default function CodeBlock({ code, language = 'javascript', filename }) {
+// Snippets longer than this start collapsed to PREVIEW_LINES with a "Show all" button.
+const COLLAPSE_AFTER = 26
+const PREVIEW_LINES = 18
+
+// highlight: [3, 7, '10-12'] -> Set {3, 7, 10, 11, 12}
+function parseHighlight(highlight) {
+  const lines = new Set()
+  for (const item of highlight || []) {
+    const [a, b] = String(item).split('-').map(Number)
+    for (let n = a; n <= (b || a); n++) lines.add(n)
+  }
+  return lines
+}
+
+function FileIcon() {
+  return (
+    <svg className="code-tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.5 1.5h6l3 3v10h-9z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M9.5 1.5v3h3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/*
+  Code panel styled like an Unreal editor tab: file tab, language badge, copy button,
+  line numbers, optional highlighted lines, and long snippets collapsed by default.
+*/
+export default function CodeBlock({ code, language = 'javascript', filename, highlight }) {
   const [copied, setCopied] = useState(false)
   const lang = language === 'html' ? 'markup' : language
+  const label = LANGUAGE_LABELS[language] || language
 
   const html = useMemo(() => {
     const grammar = Prism.languages[lang]
@@ -25,6 +52,10 @@ export default function CodeBlock({ code, language = 'javascript', filename }) {
   }, [code, lang])
 
   const lineCount = code.split('\n').length
+  const marked = useMemo(() => parseHighlight(highlight), [highlight])
+  const collapsible = lineCount > COLLAPSE_AFTER
+  const [expanded, setExpanded] = useState(false)
+  const collapsed = collapsible && !expanded
 
   const copy = async () => {
     try {
@@ -37,25 +68,53 @@ export default function CodeBlock({ code, language = 'javascript', filename }) {
   return (
     <div className="code-window">
       <div className="code-window-bar">
-        <div className="flex items-center gap-1.5 flex-shrink-0">
-          <span className="code-dot" style={{ background: '#ff5f57' }} />
-          <span className="code-dot" style={{ background: '#febc2e' }} />
-          <span className="code-dot" style={{ background: '#28c840' }} />
-        </div>
-        <span className="code-window-title">{filename || ''}</span>
-        <span className="code-lang">{LANGUAGE_LABELS[language] || language}</span>
-        <button type="button" onClick={copy} className="code-copy" aria-label="Copy code">
+        <span className="code-tab" title={filename || label}>
+          <FileIcon />
+          <span className="code-tab-name">{filename || `${label} snippet`}</span>
+        </span>
+        <span className="code-lang">{label}</span>
+        <button type="button" onClick={copy} className="code-copy" aria-label={copied ? 'Copied' : 'Copy code'}>
           {copied ? 'Copied' : 'Copy'}
         </button>
+        <span className="sr-only" aria-live="polite">{copied ? 'Code copied to clipboard' : ''}</span>
       </div>
-      <div className="code-window-body">
-        <pre className="code-gutter" aria-hidden="true">
-          {Array.from({ length: lineCount }, (_, i) => i + 1).join('\n')}
-        </pre>
-        <pre className={`code-content language-${lang}`}>
-          <code className={`language-${lang}`} dangerouslySetInnerHTML={{ __html: html }} />
-        </pre>
+
+      <div className="code-body-wrap">
+      <div
+        className={`code-window-body${collapsed ? ' is-collapsed' : ''}`}
+        style={collapsed ? { '--preview-lines': PREVIEW_LINES } : undefined}
+      >
+        <div className="code-scroll">
+          {marked.size > 0 && (
+            <div className="code-marks" aria-hidden="true">
+              {[...marked].filter(n => n <= lineCount).map(n => (
+                <span key={n} className="code-mark" style={{ '--line': n - 1 }} />
+              ))}
+            </div>
+          )}
+          <pre className="code-gutter" aria-hidden="true">
+            {Array.from({ length: lineCount }, (_, i) => (
+              <span key={i} className={marked.has(i + 1) ? 'is-marked' : undefined}>{i + 1}{'\n'}</span>
+            ))}
+          </pre>
+          <pre className={`code-content language-${lang}`}>
+            <code className={`language-${lang}`} dangerouslySetInnerHTML={{ __html: html }} />
+          </pre>
+        </div>
       </div>
+      {collapsed && <div className="code-fade" aria-hidden="true" />}
+      </div>
+
+      {collapsible && (
+        <button
+          type="button"
+          className="code-expand"
+          onClick={() => setExpanded(e => !e)}
+          aria-expanded={expanded}
+        >
+          {expanded ? 'Show less' : `Show all ${lineCount} lines`}
+        </button>
+      )}
     </div>
   )
 }

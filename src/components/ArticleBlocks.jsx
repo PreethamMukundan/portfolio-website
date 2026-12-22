@@ -1,16 +1,18 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import CodeBlock from './CodeBlock'
 import VideoPlayer from './VideoPlayer'
+import { getAssetPath } from '../utils/assetPath'
 
 // Renders a post written as a list of blocks (see src/data/zerolock/*.js):
 //   { type: 'p', text }                          paragraph (supports **bold** and `code`)
 //   { type: 'h', text }                          section heading
 //   { type: 'list', items: [] }                  bullet list
 //   { type: 'steps', items: [{ title, text }] }  numbered walkthrough
-//   { type: 'code', language, caption, code, note }
+//   { type: 'code', language, caption, code, note, highlight }  highlight: [3, '8-10'] marks lines
 //   { type: 'table', headers: [], rows: [[]] }
 //   { type: 'callout', title, text }
 //   { type: 'video', src }                       local .mp4 or YouTube URL
+//   { type: 'image', src, alt, caption }         screenshot; click to view full size
 
 export function Inline({ text }) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
@@ -28,6 +30,25 @@ export function Inline({ text }) {
 export function Media({ src }) {
   const isFile = src.endsWith('.mp4')
   return <VideoPlayer fileUrl={isFile ? src : null} url={isFile ? null : src} />
+}
+
+// Screenshot that opens full size in a modal <dialog> (Esc, click or the close button to dismiss).
+export function ImageFigure({ src, alt = '', caption }) {
+  const dialog = useRef(null)
+  const url = getAssetPath(src)
+  return (
+    <figure className="my-6">
+      <button type="button" className="img-zoom" onClick={() => dialog.current?.showModal()} aria-label={`View full size: ${alt || caption || 'image'}`}>
+        <img src={url} alt={alt} loading="lazy" decoding="async" />
+        <span className="img-zoom-hint" aria-hidden="true">Click to enlarge</span>
+      </button>
+      {caption && <figcaption className="text-sm text-fg-muted mt-2 italic"><Inline text={caption} /></figcaption>}
+      <dialog ref={dialog} className="lightbox" aria-label={alt || caption || 'Image'} onClick={() => dialog.current?.close()}>
+        <img src={url} alt={alt} />
+        <button type="button" className="lightbox-close" aria-label="Close">×</button>
+      </dialog>
+    </figure>
+  )
 }
 
 function Block({ block }) {
@@ -59,7 +80,7 @@ function Block({ block }) {
     case 'code':
       return (
         <figure className="my-6">
-          <CodeBlock code={block.code} language={block.language} filename={block.caption} />
+          <CodeBlock code={block.code} language={block.language} filename={block.caption} highlight={block.highlight} />
           {block.note && <figcaption className="text-sm text-fg-muted mt-2 italic"><Inline text={block.note} /></figcaption>}
         </figure>
       )
@@ -93,6 +114,8 @@ function Block({ block }) {
           <div className="text-fg-soft"><Inline text={block.text} /></div>
         </div>
       )
+    case 'image':
+      return <ImageFigure src={block.src} alt={block.alt} caption={block.caption} />
     case 'video':
       return <div className="mb-6 rounded-lg overflow-hidden shadow-lg"><Media src={block.src} /></div>
     default:

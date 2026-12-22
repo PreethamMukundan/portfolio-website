@@ -127,7 +127,10 @@ export default function Home() {
             <motion.img 
               src={getAssetPath(about.image)} 
               alt={about.name} 
-              className="w-full rounded-xl shadow-2xl"
+              width="756"
+              height="756"
+              fetchpriority="high"
+              className="w-full h-auto rounded-xl shadow-2xl"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.2 }}
@@ -319,7 +322,7 @@ export default function Home() {
                       whileHover={{ scale: 1.05 }}
                       transition={{ type: "spring", stiffness: 400 }}
                     >
-                      <img src={item.icon} alt="" className="w-5 h-5 object-contain" />
+                      <img src={item.icon} alt="" width="20" height="20" loading="lazy" decoding="async" className="w-5 h-5 object-contain" />
                       <span>{item.name}</span>
                     </motion.div>
                   ))}

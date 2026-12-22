@@ -52,6 +52,9 @@ export default function About() {
         <motion.img 
           src={getAssetPath(about.image)} 
           alt={about.name} 
+          width="200"
+          height="200"
+          decoding="async"
           className="profile-pic rounded-full border-4 border-accent-500/30 shadow-lg"
           variants={imageVariants}
           whileHover={{ scale: 1.05 }}
