@@ -83,7 +83,7 @@ void UZL_ItemProcComponent::Fire(FRunningProc& Proc, AZeroLockCharacter* Other, 
     for (AZeroLockCharacter* Target : Targets) ApplyToTarget(Proc, Target, Damage);
     ApplyToSelf(Proc, Damage);
 }` },
-    { type: 'p', text: 'Two details matter. The damage passed in is what the hit **really did** after resistances, set by the attribute set, so friendly or blocked hits never fire procs. And `bFiring` stops a proc\'s own damage from triggering other procs, while the *target\'s* "damage taken" procs still run.' },
+    { type: 'p', text: 'Two details matter. The damage passed in is what the hit **really did** after resistances, set by the attribute set, so friendly or blocked hits never fire procs. And `bFiring` stops a proc\'s own damage from triggering other procs, while the target\'s "damage taken" procs still run.' },
 
     { type: 'h', text: 'Conditions, in one function' },
     { type: 'code', language: 'cpp', caption: 'ZL_ItemProcComponent.cpp · PassesConditions', code:

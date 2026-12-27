@@ -166,7 +166,7 @@ public:
         Spec.SetSetByCallerMagnitude(ZLItemStats::GetDataName(Definition.Stat), Magnitude);
     }
 }` },
-    { type: 'p', text: 'Flat stats add, percent-of-base stats multiply, and fire rate *divides* because the attribute is seconds between shots. A timed variant of the same effect powers active items that grant temporary stats.' },
+    { type: 'p', text: 'Flat stats add, percent-of-base stats multiply, and fire rate divides because the attribute is seconds between shots. A timed variant of the same effect powers active items that grant temporary stats.' },
 
     { type: 'h', text: 'The result' },
     { type: 'list', items: [

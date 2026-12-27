@@ -10,8 +10,19 @@ export default {
   tags: ['Unreal Engine 5', 'C++', 'GAS', 'Target Actors', 'Client Prediction', 'Ability Design'],
   media: ['/assets/videos/ZeroLock/AbilityTargeting.mp4'],
   blocks: [
-    { type: 'p', text: 'A lot of abilities in **ZeroLock** start the same way: *pick a spot* (place a wall, drop a puddle, summon something on the ground) or *pick a hero* (buff an ally, curse an enemy). Item actives do it too. Writing aiming, previews, confirm and cancel into each one would mean every ability feels slightly different and has its own networking bugs.' },
+    { type: 'p', text: 'A lot of abilities in **ZeroLock** start the same way: "pick a spot" (place a wall, drop a puddle, summon something on the ground) or "pick a hero" (buff an ally, curse an enemy). Item actives do it too. Writing aiming, previews, confirm and cancel into each one would mean every ability feels slightly different and has its own networking bugs.' },
     { type: 'p', text: 'So targeting is its own layer: **two base abilities** and **two target actors** built on GAS\'s target-actor system. An ability picks a base, fills in a few settings, and overrides one function for what happens once the target is confirmed. Seven hero abilities and the ground and ally/enemy item actives use them.' },
+
+    { type: 'h', text: 'What the video shows' },
+    { type: 'table', headers: ['Targeting', 'In the clip', 'Built on'], rows: [
+      ['Pick an enemy', 'The cone takes whoever is closest to the crosshair', 'Cone base'],
+      ['Pick an ally', 'Same cone, enemies ignored. With nobody in it, the cast goes on you', 'Cone base'],
+      ['Pick a spot', 'A ground marker, a free cancel, then the cast', 'Surface base'],
+      ['Aim from the air', 'The landing disc follows the crosshair through the charge and the dive', 'A target actor that extends the surface trace'],
+      ['Steer it', 'A bird that keeps following the crosshair after it\'s fired', 'Its own projectile, no target actor'],
+      ['Aim an area', 'A circle at the crosshair while hanging in the air, left click to throw', 'Its own preview, no target actor'],
+    ]},
+    { type: 'p', text: 'The last two are there on purpose: not every ability needs a target picked up front, so they stay outside this layer. The rest of this page is about the part that\'s shared.' },
 
     { type: 'h', text: 'Why not the stock target actors?' },
     { type: 'list', items: [
