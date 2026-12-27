@@ -31,7 +31,7 @@ export default {
       { title: 'Server decides hits', text: 'Only the server bullet applies damage; detonation info replicates so other clients play the impact.' },
     ]},
 
-    { type: 'h', text: 'Client: spawn the fake, tell the server' },
+    { type: 'h', text: 'Client: tell the server, spawn the fake' },
     { type: 'code', language: 'cpp', caption: 'Weapon/ZL_Task_SpawnPredictedProjectile.cpp', code:
 `void UZL_Task_SpawnPredictedProjectile::SpawnDelayedFakeProjectile()
 {
@@ -52,14 +52,11 @@ export default {
         NewProjectile->bIsFakeProjectile = true;
         NewProjectile->FinishSpawning(SpawnTransform);
 
-        // Send the spawn info to the server so it can spawn the authoritative projectile.
-        SendSpawnDataToServer(DelayedProjectileInfo.SpawnLocation, DelayedProjectileInfo.SpawnRotation,
-                              DelayedProjectileInfo.ProjectileId);
         SpawnedFakeProj = NewProjectile;
         return;
     }
 
-    CancelServerSpawn();   // the server task must not wait forever
+    // The server already has the spawn data, so its bullet still shows without a fake.
     EndTask();
 }
 
@@ -112,7 +109,7 @@ void UZL_Task_SpawnPredictedProjectile::SendSpawnDataToServer(const FVector& InL
 }` },
 
     { type: 'h', text: 'How far to fast-forward' },
-    { type: 'p', text: 'Fast-forwarding by the full ping would be perfectly fair to the shooter and unfair to the target, who would get hit by a bullet that appeared half a ping down its path. So the server moves the bullet **part of the way**, and caps how much latency it will compensate. At very high ping, the client delays its own fake slightly instead of letting the gap grow:' },
+    { type: 'p', text: 'Fast-forwarding by the full ping would be perfectly fair to the shooter and unfair to the target, who would get hit by a bullet that appeared half a ping down its path. So the server moves the bullet **part of the way**, and caps how much latency it will compensate. At very high ping, the client tells the server right away but delays its own fake slightly, instead of letting the gap grow:' },
     { type: 'code', language: 'cpp', caption: 'Zero_BasePlayerController.cpp', code:
 `float AZero_BasePlayerController::GetForwardPredictionTime() const
 {
@@ -172,6 +169,16 @@ void AProjectile::SwitchToRealProjectile()
     }
 }` },
     { type: 'p', text: 'One edge case took a while to find: at higher ping, a point-blank shot into a wall can detonate and destroy the fake **before** the real bullet arrives. The fake now removes itself from the controller\'s list when destroyed, and the real bullet replays the detonation on the owner if nothing linked, so the impact effect still shows.' },
+
+    { type: 'h', text: 'Two modes for the gap' },
+    { type: 'p', text: 'Because the server only makes up part of the ping, its bullet stays a little behind the fake. There are two ways to handle that, picked per projectile with `bCorrectFakeProjectilePositionOverTime`. The end of the video shows both, one above the other:' },
+    { type: 'table', headers: ['Difference', 'Mode 1: keep the lead (used)', 'Mode 2: ease onto the server'], rows: [
+      ['Shooter\'s bullet', 'Flies on untouched', 'Slows slightly until it lines up with the server\'s'],
+      ['Server\'s copy on the shooter\'s screen', 'Drawn as it arrives', 'Moved forward by half the ping, to where it is on the server now'],
+      ['Gap at 100 ms ping', 'About 65 ms, constant', 'About 20 ms, shrinking in flight'],
+      ['Best for', 'Fast weapon shots', 'Slow projectiles, where a mismatch is easy to see'],
+    ]},
+    { type: 'p', text: 'ZeroLock\'s weapons use mode 1, so a shot always flies exactly how it left the gun. Mode 2 only changes what the shooter sees: the server still decides the hit, at the same moment.' },
 
     { type: 'h', text: 'Everyone else: replay, then detonate' },
     { type: 'p', text: 'Other players don\'t get a fake. Their copy of the bullet rewinds to the replicated spawn transform and replays its flight, and only detonates when the server\'s `DetonationInfo` arrives. Movement replication is off for the whole flight and only switches on at detonation, so a bullet costs almost no bandwidth until it hits something.' },
