@@ -8,7 +8,7 @@ export default {
   featured: false,
   readTime: '10 min read',
   tags: ['Unreal Engine 5', 'C++', 'GAS', 'Multiplayer', 'Client Prediction', 'Architecture'],
-  media: [],
+  media: ['/assets/videos/ZeroLock/GASArchitecture.mp4'],
   blocks: [
     { type: 'p', text: 'Every hero in **ZeroLock** (primary fire, four abilities, melee, parry, reload, item actives and passives) runs on Unreal\'s **Gameplay Ability System**. With more than ten heroes, the goal was that a new ability should mostly be *choosing a base class and filling in data*, not writing networking code.' },
 

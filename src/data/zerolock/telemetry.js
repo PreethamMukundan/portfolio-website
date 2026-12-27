@@ -8,7 +8,7 @@ export default {
     date: '2026-11-23',
     readTime: '14 min read',
     tags: ['Unreal Engine 5', 'C++', 'Telemetry', 'Cloudflare Workers', 'SQLite', 'GAS'],
-    media: null,
+    media: ['/assets/videos/ZeroLock/Telemetry.mp4'],
     blocks: [
       { type: 'p', text: 'Balancing a hero shooter on gut feel only gets you so far. After a few playtests with friends I kept asking the same questions: which ability is actually getting kills, is Pocket out-damaging everyone, why did that match feel like a stomp? So I built a telemetry pipeline for **ZeroLock** that records every match and puts the answers on a dashboard I can open from anywhere.' },
       { type: 'p', text: 'Every match now records who picked which hero, every point of damage and healing, which ability landed each kill, souls, health, positions and FPS. It runs entirely on Cloudflare\'s free plan: no card, no server to babysit.' },

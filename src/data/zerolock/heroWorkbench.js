@@ -8,7 +8,7 @@ export default {
     date: '2026-11-23',
     readTime: '15 min read',
     tags: ['Unreal Engine 5', 'C++', 'Editor Tools', 'Slate', 'Reflection', 'GAS'],
-    media: null,
+    media: ['/assets/videos/ZeroLock/HeroWorkbench.mp4'],
     blocks: [
       { type: 'p', text: 'A hero in **ZeroLock** is spread across a lot of assets: a hero Blueprint, a data asset for hero select, ten-plus ability Blueprints, projectiles, an anim set, montages, a default gameplay effect for base stats and a curve table for per-level values. Checking one hero meant opening a dozen editors. Mistakes, like a cooldown with no cooldown tag, or one hero playing another hero\'s melee animation, only showed up in a match.' },
       { type: 'p', text: 'So I built the **Hero Workbench**: a single editor tab that shows everything about a hero, lets you edit it in place, and runs a set of checks that flag problems as you work.' },

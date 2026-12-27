@@ -8,7 +8,7 @@ export default {
   featured: false,
   readTime: '9 min read',
   tags: ['Unreal Engine 5', 'C++', 'GAS', 'Data-Driven Design', 'Items'],
-  media: [],
+  media: ['/assets/videos/ZeroLock/ItemProcs.mp4'],
   blocks: [
     { type: 'p', text: 'The Item Data post covered how items are **generated** and how their stats apply. Stats are the easy part. The interesting items *do* something: "bonus damage at long range", "slow the target after three hits", "heal when you\'re below 40% health", "press Z to drop a barrier on an ally".' },
     { type: 'p', text: 'Writing a gameplay ability or effect Blueprint for each of those would mean a hundred one-off assets. Instead, every passive is a **proc**, a small struct of trigger, conditions and actions, and every active item uses one of **three generic abilities**. Both read everything from the item\'s data asset.' },

@@ -8,7 +8,7 @@ export default {
   featured: false,
   readTime: '9 min read',
   tags: ['Unreal Engine 5', 'C++', 'GAS', 'Target Actors', 'Client Prediction', 'Ability Design'],
-  media: [],
+  media: ['/assets/videos/ZeroLock/AbilityTargeting.mp4'],
   blocks: [
     { type: 'p', text: 'A lot of abilities in **ZeroLock** start the same way: *pick a spot* (place a wall, drop a puddle, summon something on the ground) or *pick a hero* (buff an ally, curse an enemy). Item actives do it too. Writing aiming, previews, confirm and cancel into each one would mean every ability feels slightly different and has its own networking bugs.' },
     { type: 'p', text: 'So targeting is its own layer: **two base abilities** and **two target actors** built on GAS\'s target-actor system. An ability picks a base, fills in a few settings, and overrides one function for what happens once the target is confirmed. Seven hero abilities and the ground and ally/enemy item actives use them.' },
